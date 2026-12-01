@@ -57,27 +57,9 @@ Der Migrationsassistent von WiseCP übernimmt die Einstellungen dieses Moduls ni
 
 - Registrierungen und Kontaktaktualisierungen brechen mit einer klaren Meldung ab, wenn ein Pflicht-Kontaktfeld (Vorname, E-Mail, Adresse, Stadt, Land, Postleitzahl, Telefon) fehlt. Bei .tr-Domains muss im Kundenprofil die T.C.-Identitätsnummer des Inhabers (Privatpersonen) bzw. Finanzamt und Steuernummer (Unternehmen) hinterlegt sein.
 
-## Fehlerberichte (Telemetrie)
+## Datenschutz
 
-Wenn ein API-Aufruf fehlschlägt, sendet das Modul einen Fehlerbericht an den eigenen Fehler-Tracker von DomainNameAPI (Sentry, unter `sentry.atakdomain.com`). Ein kleiner, zufällig gewählter Anteil erfolgreicher Aufrufe (4 %, dazu jeder Aufruf, der länger als 1 Sekunde dauert) wird als Performance-Datensatz gesendet. Das hilft DomainNameAPI, Probleme zu finden und zu beheben. Fehlerberichte sind **standardmäßig aktiviert**.
-
-**Was gesendet wird:**
-
-- Fehlercode und -meldung
-- Pfad des aufgerufenen Endpunkts und HTTP-Methode
-- Dauer des Aufrufs
-- Modulname, Bibliotheksversion und PHP-Version
-- Reseller-ID und Domainname
-- die öffentliche IP-Adresse des Servers (ermittelt über `api.ipify.org`)
-- die Adresse (URL) der Panel-Seite, die den Aufruf ausgelöst hat
-- der Name des Hosting-Kontos auf dem Server
-- API-Anfrage und -Antwort, einschließlich der Kontaktdaten der Domain; nur Zugangsdaten werden maskiert – EPP-/Auth-Codes, API-Keys, Passwörter und Tokens werden durch `***` ersetzt
-
-**Was nie gesendet wird:** EPP-/Auth-Codes, API-Keys, Passwörter oder Tokens in lesbarer Form; Funktionsargumente in Stacktraces.
-
-**Wozu und wie lange:** Die Daten werden ausschließlich zur Nutzungsmessung und zur frühzeitigen Erkennung von Problemen verwendet und 30 Tage lang auf dem eigenen Sentry-Server von DomainNameAPI gespeichert; danach werden sie automatisch gelöscht.
-
-**So schalten Sie es ab:** Deaktivieren Sie die Einstellung **Telemetrie & Fehlerberichte** im DomainNameAPI-Einstellungsbildschirm (**Products → Domains → Service Providers**) und speichern Sie. Standardmäßig ist sie aktiviert.
+Das Modul sendet keine Telemetrie, Fehlerberichte oder Nutzungsdaten. Es kommuniziert nur mit der DomainNameAPI-API und stellt keine weiteren ausgehenden Anfragen (auch keine IP-Abfrage). Die Einstellung **Telemetrie & Fehlerberichte** früherer Versionen wurde entfernt; ihr gespeicherter Wert wird beim Update automatisch gelöscht.
 
 ## Importieren von Domain-TLDs
 

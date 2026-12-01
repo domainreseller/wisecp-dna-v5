@@ -106,9 +106,9 @@ class DomainNameAPI extends \RegistrarModule
             $changed = true;
         }
 
-        // Error reporting predates the setting: installs that never saw it keep it on.
-        if (!array_key_exists('error-reporting', $this->config['settings'] ?? [])) {
-            $this->config['settings']['error-reporting'] = 1;
+        // Telemetry was removed in 4.0.8; drop the setting older versions stored.
+        if (array_key_exists('error-reporting', $this->config['settings'] ?? [])) {
+            unset($this->config['settings']['error-reporting']);
             $changed = true;
         }
 
@@ -144,12 +144,6 @@ class DomainNameAPI extends \RegistrarModule
                 'description' => $this->lang['desc']['test-mode'] ?? '',
                 'type'        => 'approval',
                 'checked'     => (bool) ($data['test-mode'] ?? false),
-            ],
-            'error-reporting' => [
-                'name'        => $this->lang['fields']['error-reporting'] ?? 'Telemetry & Error Reporting',
-                'description' => $this->lang['desc']['error-reporting'] ?? '',
-                'type'        => 'approval',
-                'checked'     => $this->dnaReportsErrors($data),
             ],
             'adp'           => [
                 'name'        => $this->lang['fields']['adp'] ?? 'Automatic Cost Updates',
@@ -191,7 +185,6 @@ class DomainNameAPI extends \RegistrarModule
 
         // An unticked box is absent from the post, which is its "off" value.
         $settings['test-mode']     = (int) ($fields['test-mode'] ?? 0) === 1 ? 1 : 0;
-        $settings['error-reporting'] = (int) ($fields['error-reporting'] ?? 0) === 1 ? 1 : 0;
         $settings['adp']           = (int) ($fields['adp'] ?? 0) === 1;
         $settings['cost-currency'] = (int) ($fields['cost-currency'] ?? 4) ?: 4;
         $settings['exclude']       = implode(',', $this->dnaParseTldList((string) ($fields['exclude'] ?? '')));
@@ -1044,7 +1037,6 @@ class DomainNameAPI extends \RegistrarModule
         }
 
         if (method_exists($client, 'setClientInfo')) { $client->setClientInfo('wisecp5', self::VERSION); }
-        $client->setErrorReportingEnabled($this->dnaReportsErrors($this->config['settings'] ?? []));
 
         return $client;
     }
@@ -1435,14 +1427,6 @@ class DomainNameAPI extends \RegistrarModule
             $message = $this->lang['error13'] ?? 'Contact details are incomplete. Missing: %s';
             throw new Exception(sprintf($message, implode(', ', $missing)));
         }
-    }
-
-    /**
-     * Error reporting (telemetry) is on unless the setting was switched off.
-     */
-    private function dnaReportsErrors(array $settings): bool
-    {
-        return !array_key_exists('error-reporting', $settings) || !empty($settings['error-reporting']);
     }
 
     /**

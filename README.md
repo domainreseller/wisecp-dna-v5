@@ -57,27 +57,9 @@ WiseCP'nin geçiş sihirbazı bu modülün ayarlarını 5'e taşımaz. Geçişte
 
 - Zorunlu bir iletişim alanı (ad, e-posta, adres, şehir, ülke, posta kodu, telefon) eksik olduğunda kayıt ve iletişim bilgisi güncellemeleri açık bir mesajla durur. .tr alan adlarında, alan adı sahibinin T.C. kimlik numarası (bireysel) ya da vergi dairesi ve vergi numarası (kurumsal) müşteri profilinde bulunmalıdır.
 
-## Hata raporlama (telemetri)
+## Gizlilik
 
-Bir API çağrısı başarısız olduğunda modül, DomainNameAPI'nin kendi hata takip sistemine (Sentry, `sentry.atakdomain.com`) bir hata raporu gönderir. Başarılı çağrıların rastgele seçilen küçük bir kısmı (%4, ayrıca 1 saniyeden uzun süren her çağrı) performans kaydı olarak gönderilir. Bu, DomainNameAPI'nin sorunları bulup düzeltmesine yardımcı olur. Hata raporlama **varsayılan olarak açıktır**.
-
-**Gönderilenler:**
-
-- hata kodu ve mesajı
-- çağrılan uç nokta yolu ve HTTP yöntemi
-- çağrı süresi
-- modül adı, kütüphane sürümü ve PHP sürümü
-- bayi kimliği (Reseller ID) ve alan adı
-- sunucunun genel (public) IP adresi (`api.ipify.org` üzerinden öğrenilir)
-- çağrıyı tetikleyen panel sayfasının adresi (URL)
-- sunucudaki hosting hesap adı
-- API isteği ve yanıtı, alan adının kişi bilgileri dahil; yalnızca kimlik bilgileri maskelenir — EPP/transfer kodları, API anahtarları, parolalar ve token'lar `***` ile değiştirilir
-
-**Asla gönderilmeyenler:** okunabilir biçimde EPP/transfer kodları, API anahtarları, parolalar veya token'lar; hata izlerindeki (stack trace) fonksiyon çağrısı argümanları.
-
-**Neden ve ne kadar süre:** veriler yalnızca kullanım ölçümü ve sorunların erken teşhisi için kullanılır; DomainNameAPI'nin kendi Sentry sunucusunda 30 gün saklanır, ardından otomatik olarak silinir.
-
-**Nasıl kapatılır:** DomainNameAPI ayar ekranında (**Ürünler → Alan Adları → Servis Sağlayıcılar**) **Telemetri & Hata Raporlama** ayarını kapatıp kaydedin. Varsayılan olarak açıktır.
+Modül telemetri, hata raporu veya kullanım verisi göndermez. Yalnızca DomainNameAPI API'si ile konuşur, başka hiçbir dış isteğe (IP sorgusu dahil) çıkmaz. Önceki sürümlerdeki **Telemetri & Hata Raporlama** ayarı kaldırılmıştır; güncellemede kayıtlı değeri otomatik olarak silinir.
 
 ## Alan TLD'lerini İçeri Aktarma
 

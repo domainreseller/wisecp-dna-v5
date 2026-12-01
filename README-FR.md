@@ -57,27 +57,9 @@ L'assistant de migration de WiseCP ne transfère pas les réglages de ce module 
 
 - Les enregistrements et les mises à jour de contacts s'arrêtent avec un message clair lorsqu'un champ de contact obligatoire (prénom, e-mail, adresse, ville, pays, code postal, téléphone) est manquant. Pour les domaines .tr, le numéro d'identité T.C. du titulaire (particuliers) ou le centre des impôts et le numéro fiscal (entreprises) doivent figurer dans le profil client.
 
-## Rapports d'erreurs (télémétrie)
+## Confidentialité
 
-Lorsqu'un appel API échoue, le module envoie un rapport d'erreur au système de suivi des erreurs de DomainNameAPI (Sentry, à l'adresse `sentry.atakdomain.com`). Une petite part aléatoire des appels réussis (4 %, plus chaque appel de plus d'une seconde) est envoyée comme enregistrement de performance. Cela aide DomainNameAPI à trouver et corriger les problèmes. Les rapports d'erreurs sont **activés par défaut**.
-
-**Ce qui est envoyé :**
-
-- le code et le message d'erreur
-- le chemin du point de terminaison appelé et la méthode HTTP
-- la durée de l'appel
-- le nom du module, la version de la bibliothèque et la version de PHP
-- l'ID revendeur et le nom de domaine
-- l'adresse IP publique du serveur (obtenue via `api.ipify.org`)
-- l'adresse (URL) de la page du panneau ayant déclenché l'appel
-- le nom du compte d'hébergement sur le serveur
-- la requête et la réponse API, y compris les coordonnées de contact du domaine ; seuls les identifiants sont masqués — les codes EPP/auth, clés API, mots de passe et jetons sont remplacés par `***`
-
-**Ce qui n'est jamais envoyé :** les codes EPP/auth, clés API, mots de passe ou jetons sous forme lisible ; les arguments des appels de fonction dans les traces de pile (stack traces).
-
-**Pourquoi et combien de temps :** les données servent uniquement à mesurer l'utilisation et à diagnostiquer les problèmes au plus tôt ; elles sont conservées 30 jours sur le serveur Sentry propre à DomainNameAPI, puis supprimées automatiquement.
-
-**Comment le désactiver :** désactivez le paramètre **Télémétrie & rapports d'erreurs** sur l'écran des paramètres DomainNameAPI (**Products → Domains → Service Providers**) puis enregistrez. Il est activé par défaut.
+Le module n'envoie aucune télémétrie, aucun rapport d'erreur ni aucune donnée d'utilisation. Il communique uniquement avec l'API DomainNameAPI et n'effectue aucune autre requête sortante (pas de recherche d'IP). Le paramètre **Télémétrie & rapports d'erreurs** des versions précédentes a été supprimé ; sa valeur enregistrée est effacée automatiquement lors de la mise à jour.
 
 ## Importation des TLD de domaine
 
