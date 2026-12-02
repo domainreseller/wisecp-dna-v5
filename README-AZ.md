@@ -57,27 +57,9 @@ WiseCP-nin keçid sihirbazı bu modulun parametrlərini 5-ə köçürmür. Keçi
 
 - Məcburi əlaqə sahəsi (ad, e-poçt, ünvan, şəhər, ölkə, poçt indeksi, telefon) boş olduqda qeydiyyat və əlaqə məlumatlarının yenilənməsi aydın bir mesajla dayanır. .tr domenləri üçün sahibin T.C. şəxsiyyət nömrəsi (fiziki şəxslər) və ya vergi idarəsi və vergi nömrəsi (şirkətlər) müştəri profilində olmalıdır.
 
-## Xəta hesabatları (telemetriya)
+## Məxfilik
 
-API çağırışı uğursuz olduqda modul DomainNameAPI-nin öz xəta izləmə sisteminə (Sentry, `sentry.atakdomain.com`) xəta hesabatı göndərir. Uğurlu çağırışların təsadüfi seçilmiş kiçik bir hissəsi (4%, üstəlik 1 saniyədən uzun çəkən hər çağırış) performans qeydi kimi göndərilir. Bu, DomainNameAPI-yə problemləri tapıb düzəltməyə kömək edir. Xəta hesabatları **standart olaraq aktivdir**.
-
-**Göndərilənlər:**
-
-- xəta kodu və mesajı
-- çağırılan endpoint yolu və HTTP metodu
-- çağırışın müddəti
-- modulun adı, kitabxananın versiyası və PHP versiyası
-- reseller ID və domen adı
-- serverin ictimai (public) IP ünvanı (`api.ipify.org` vasitəsilə müəyyən edilir)
-- çağırışı başladan panel səhifəsinin ünvanı (URL)
-- serverdəki hosting hesabının adı
-- API sorğusu və cavabı, domenin əlaqə məlumatları daxil olmaqla; yalnız giriş məlumatları maskalanır — EPP/auth kodları, API açarları, parollar və tokenlər `***` ilə əvəz olunur
-
-**Heç vaxt göndərilməyənlər:** oxunaqlı formada EPP/auth kodları, API açarları, parollar və ya tokenlər; stack trace-lərdəki funksiya çağırışı arqumentləri.
-
-**Niyə və nə qədər müddətə:** məlumatlar yalnız istifadənin ölçülməsi və problemlərin erkən diaqnostikası üçün istifadə olunur, DomainNameAPI-nin öz Sentry serverində 30 gün saxlanılır, sonra avtomatik olaraq silinir.
-
-**Necə söndürmək olar:** DomainNameAPI ayarlar ekranında (**Products → Domains → Service Providers**) **Telemetry & Error Reporting** ayarını söndürüb yadda saxlayın. Standart olaraq aktivdir.
+Modul telemetriya, xəta hesabatı və ya istifadə məlumatı göndərmir. Yalnız DomainNameAPI API ilə əlaqə saxlayır və başqa heç bir xarici sorğu (IP sorğusu daxil olmaqla) etmir. Əvvəlki versiyalardakı **Telemetry & Error Reporting** ayarı silinib; yadda saxlanmış dəyəri yeniləmə zamanı avtomatik təmizlənir.
 
 ## Alan TLD-lərini İçəri Aktarma
 

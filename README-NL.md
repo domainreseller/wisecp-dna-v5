@@ -57,27 +57,9 @@ De migratiewizard van WiseCP neemt de instellingen van deze module niet mee naar
 
 - Registraties en contactupdates stoppen met een duidelijke melding wanneer een verplicht contactveld (voornaam, e-mail, adres, plaats, land, postcode, telefoon) ontbreekt. Voor .tr-domeinen moet het T.C.-identiteitsnummer van de eigenaar (particulieren) of het belastingkantoor en belastingnummer (bedrijven) in het klantprofiel staan.
 
-## Foutrapportage (telemetrie)
+## Privacy
 
-Wanneer een API-aanroep mislukt, stuurt de module een foutrapport naar de eigen fouttracker van DomainNameAPI (Sentry, op `sentry.atakdomain.com`). Een klein, willekeurig deel van de geslaagde aanroepen (4%, plus elke aanroep die langer dan 1 seconde duurt) wordt als prestatiegegeven verstuurd. Dit helpt DomainNameAPI problemen te vinden en op te lossen. Foutrapportage staat **standaard aan**.
-
-**Wat wordt verstuurd:**
-
-- foutcode en -melding
-- pad van het aangeroepen endpoint en HTTP-methode
-- duur van de aanroep
-- modulenaam, bibliotheekversie en PHP-versie
-- reseller-ID en domeinnaam
-- het publieke IP-adres van de server (opgevraagd via `api.ipify.org`)
-- het adres (URL) van de panelpagina die de aanroep veroorzaakte
-- de naam van het hostingaccount op de server
-- het API-verzoek en -antwoord, inclusief de contactgegevens van het domein; alleen inloggegevens worden gemaskeerd — EPP-/auth-codes, API-keys, wachtwoorden en tokens worden vervangen door `***`
-
-**Wat nooit wordt verstuurd:** EPP-/auth-codes, API-keys, wachtwoorden of tokens in leesbare vorm; functieargumenten in stacktraces.
-
-**Waarom en hoe lang:** de gegevens worden alleen gebruikt voor gebruiksmeting en het vroegtijdig opsporen van problemen, en worden 30 dagen bewaard op de eigen Sentry-server van DomainNameAPI, waarna ze automatisch worden verwijderd.
-
-**Uitschakelen:** zet de instelling **Telemetrie & foutrapportage** uit op het DomainNameAPI-instellingenscherm (**Products → Domains → Service Providers**) en sla op. Standaard staat deze aan.
+De module verstuurt geen telemetrie, foutrapporten of gebruiksgegevens. Ze communiceert alleen met de DomainNameAPI-API en doet geen andere uitgaande verzoeken (geen IP-opvraging). De instelling **Telemetrie & foutrapportage** uit eerdere versies is verwijderd; de opgeslagen waarde wordt bij de update automatisch gewist.
 
 ## Importeren van domein TLD's
 

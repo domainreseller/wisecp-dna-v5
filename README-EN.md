@@ -57,27 +57,9 @@ WiseCP's migration wizard does not carry this module's settings over to 5. After
 
 - Registration and contact updates stop with a clear message when a required contact field (first name, e-mail, address, city, country, postcode, phone) is missing. For .tr domains, the owner's T.C. ID number (individuals) or tax office and tax number (companies) must be in the customer profile.
 
-## Error reporting (telemetry)
+## Privacy
 
-When an API call fails, the module sends an error report to DomainNameAPI's own error tracker (Sentry, at `sentry.atakdomain.com`). A small random share of successful calls (4%, plus every call slower than 1 second) is sent as a performance record. This helps DomainNameAPI find and fix problems. Error reporting is **on by default**.
-
-**What is sent:**
-
-- error code and message
-- called endpoint path and HTTP method
-- call duration
-- module name, library version and PHP version
-- reseller ID and domain name
-- the server's public IP address (looked up via `api.ipify.org`)
-- the address (URL) of the panel page that triggered the call
-- the hosting account name on the server
-- the API request and response, including the domain's contact details; only credentials are masked — EPP/auth codes, API keys, passwords and tokens are replaced with `***`
-
-**What is never sent:** EPP/auth codes, API keys, passwords or tokens in readable form; function call arguments in stack traces.
-
-**Why and how long:** the data is used only for usage measurement and early diagnosis of problems, and is kept for 30 days on DomainNameAPI's own Sentry server, after which it is deleted automatically.
-
-**How to turn it off:** switch off the **Telemetry & Error Reporting** setting on the DomainNameAPI settings screen (**Products → Domains → Service Providers**) and save. It is on by default.
+The module sends no telemetry, error reports or usage data. It talks only to the DomainNameAPI API and makes no other outbound requests (no IP lookup). The **Telemetry & Error Reporting** setting of earlier versions has been removed; its stored value is cleared automatically on update.
 
 ## Importing Domain TLDs
 
