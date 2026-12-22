@@ -14,13 +14,13 @@ use Exception;
  * The WISECP 3.x module lives in github.com/domainreseller/wisecp-dna.
  *
  * @package    coremio/modules/Registrars/DomainNameAPI
- * @version    4.0.11
+ * @version    4.0.12
  * @license    MIT License https://opensource.org/licenses/MIT
  * @maintainer Bünyamin AKÇAY<bunyamin@bunyam.in>
  */
 class DomainNameAPI extends \RegistrarModule
 {
-    const VERSION = '4.0.11';
+    const VERSION = '4.0.12';
 
     /**
      * Zone record types the gateway can store.
