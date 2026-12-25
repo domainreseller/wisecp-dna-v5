@@ -55,6 +55,7 @@ class DomainNameAPI extends \RegistrarModule
     const CACHE_STORE     = 'domainnameapi';
     const TLD_CACHE_TTL   = 180;
     const QUERY_CACHE_TTL = 300;
+    const BULK_SEARCH_LIMIT = 30;
     const INFO_CACHE_TTL  = 180;
     const LIST_PAGE_SIZE  = 200;
     const LIST_MAX_PAGES  = 100;
@@ -275,7 +276,17 @@ class DomainNameAPI extends \RegistrarModule
         }
 
         $sld = $this->dnaAscii((string) $sld);
+        $result = [];
+        $requests = 0;
+        foreach (array_chunk($tlds, self::BULK_SEARCH_LIMIT) as $batch) {
+            $result += $this->checkBatch($sld, $batch, $requests);
+        }
 
+        return $result;
+    }
+
+    private function checkBatch(string $sld, array $tlds, int &$requests): array
+    {
         $result = [];
         $lookup = [];
         foreach ($tlds as $tld) {
@@ -284,7 +295,16 @@ class DomainNameAPI extends \RegistrarModule
         }
 
         $response = $this->dnaRemember('check_' . md5(json_encode([$sld, $tlds])), self::QUERY_CACHE_TTL,
-            fn () => $this->dnaClient()->checkAvailability([$sld], array_values($tlds), 1, "create"));
+            function () use ($sld, $tlds, &$requests) {
+                // Allow two searches per second within this lookup. Cache hits cost no requests.
+                if ($requests === 2) {
+                    sleep(1);
+                    $requests = 0;
+                }
+                ++$requests;
+
+                return $this->dnaClient()->checkAvailability([$sld], $tlds, 1, "create");
+            });
 
         if (!$this->dnaOk($response)) {
             $this->dnaFail($response);
