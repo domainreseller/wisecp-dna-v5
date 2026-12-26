@@ -347,7 +347,7 @@ class DomainNameAPI extends \RegistrarModule
             'start_at' => date('Y-m-d H:i:s'),
         ], []);
 
-        $response = $api->registerWithContactInfo($domain, $year, $whois, $dns, false, $privacy, $additional);
+        $response = $api->registerWithContactInfo($domain, $year, $whois, $dns, false, $privacy, $additional, $this->dnaTrusteeRequired($domain));
 
         $this->save_log("Register", [
             'domain'    => $domain,
@@ -413,7 +413,7 @@ class DomainNameAPI extends \RegistrarModule
         $year   = $this->dnaYears();
         $api    = $this->dnaClient();
 
-        $response = $api->transfer($domain, (string) ($this->options['tcode'] ?? ''), $year);
+        $response = $api->transfer($domain, (string) ($this->options['tcode'] ?? ''), $year, [], $this->dnaTrusteeRequired($domain));
 
         $this->save_log("Transfer", [
             'domain' => $domain,
@@ -945,7 +945,7 @@ class DomainNameAPI extends \RegistrarModule
      */
     public function tlds()
     {
-        $response = $this->dnaRemember('tlds', self::TLD_CACHE_TTL, fn () => $this->dnaClient()->getTldList(999));
+        $response = $this->dnaTldList();
 
         if (!$this->dnaOk($response)) {
             $this->dnaFail($response);
@@ -960,6 +960,11 @@ class DomainNameAPI extends \RegistrarModule
             $name = strtolower(trim((string) ($row['tld'] ?? '')));
 
             if ($name === '' || ($row['status'] ?? '') !== 'Active' || !isset($row['pricing']['registration'][1]) || in_array($name, $excluded, true)) {
+                continue;
+            }
+
+            $row = $this->dnaWithTrusteeFee($row);
+            if ($row === null) {
                 continue;
             }
 
@@ -987,6 +992,71 @@ class DomainNameAPI extends \RegistrarModule
         }
 
         return $list;
+    }
+
+    private function dnaTldList()
+    {
+        return $this->dnaRemember('tlds', self::TLD_CACHE_TTL, fn () => $this->dnaClient()->getTldList(999));
+    }
+
+    /**
+     * Whether the TLD can only be sold with the trustee service (currently .ru and .su). The API
+     * refuses a registration or transfer on these TLDs without it, and refuses a transfer with it
+     * on any other. When the TLD list cannot be read, false is returned and the API decides.
+     */
+    private function dnaTrusteeRequired(string $domain): bool
+    {
+        // Everything after the first dot: example.com.ru is not a .ru domain.
+        $tld      = strtolower(trim((string) strstr($domain, '.'), ' .'));
+        $response = $this->dnaTldList();
+
+        foreach ($response['data'] ?? [] as $row) {
+            if (!empty($row['trusteerequired']) && strtolower(trim($row['tld'], ' .')) === $tld) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Adds the trustee fee to the registration, renewal and transfer prices of a TLD that can
+     * only be sold with the trustee service (currently .ru and .su). The API charges the fee on
+     * top of those prices, and WISECP has no separate price for it. Any other TLD, including
+     * those where the service is optional, comes back unchanged.
+     *
+     * Returns null when the fee is missing or in another currency than the price: importing the
+     * price without it would sell the domain at a loss.
+     */
+    private function dnaWithTrusteeFee(array $row): ?array
+    {
+        if (empty($row['trusteerequired'])) {
+            return $row;
+        }
+
+        $fees = $row['pricing']['trustee'] ?? [];
+        if (!$fees) {
+            return null;
+        }
+
+        foreach (['registration', 'renew', 'transfer'] as $type) {
+            foreach ($row['pricing'][$type] ?? [] as $period => $price) {
+                if ($price <= 0) {
+                    continue; // a price of 0 means the operation is not sold
+                }
+                if (($row['currencies'][$type] ?? '') !== ($row['currencies']['trustee'] ?? '')) {
+                    return null;
+                }
+
+                // For a term that is not listed the API multiplies the shortest term's fee.
+                // The list is sorted by term, so that is the first one.
+                $fee = $fees[$period] ?? reset($fees) * $period;
+
+                $row['pricing'][$type][$period] = number_format($price + $fee, 4, '.', '');
+            }
+        }
+
+        return $row;
     }
 
     private function dnaIncludeLibrary(): void
